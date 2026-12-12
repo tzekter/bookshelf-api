@@ -1,7 +1,12 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
+from app.database import engine, Base
+from app import models  # noqa: F401
 from app.routers import system
+
+# Автоматично створює таблиці в SQLite, якщо їх ще немає
+Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
     title=settings.app_name,
