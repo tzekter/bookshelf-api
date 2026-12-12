@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookShelf — Особиста бібліотека</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand">
+                <span class="brand-mark">B.</span>
+                <div>
+                    <div class="brand-name">BookShelf</div>
+                    <div class="brand-sub">Personal Archive</div>
+                </div>
+            </div>
+
+            <nav class="side-nav">
+                <button class="nav-item active" data-tab="library">
+                    <span class="nav-icon">◫</span> Моя полиця
+                </button>
+                <button class="nav-item" data-tab="discover">
+                    <span class="nav-icon">⌕</span> Каталог OpenLibrary
+                </button>
+                <button class="nav-item" data-tab="collections">
+                    <span class="nav-icon">▤</span> Підбірки
+                </button>
+                <button class="nav-item" data-tab="logs">
+                    <span class="nav-icon">⚡</span> Моніторинг API
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="key-box">
+                    <label for="api-key-input">API Ключ доступу</label>
+                    <input type="password" id="api-key-input" placeholder="bs_...">
+                    <button id="save-key-btn" class="btn btn-dark btn-full">Авторизувати</button>
+                </div>
+                <div id="server-status" class="server-pill">
+                    <span class="dot"></span> Перевірка API...
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-stage">
+            <header class="stage-header">
+                <div>
+                    <p class="eyebrow">КУРСОВИЙ ПРОЄКТ • REST API</p>
+                    <h1 id="page-title">Моя книжкова полиця</h1>
+                </div>
+                <div class="metrics-strip">
+                    <div class="metric">
+                        <span class="metric-num" id="stat-total">0</span>
+                        <span class="metric-lbl">Книг</span>
+                    </div>
+                    <div class="metric-divider"></div>
+                    <div class="metric">
+                        <span class="metric-num accent" id="stat-rating">—</span>
+                        <span class="metric-lbl">Рейтинг</span>
+                    </div>
+                    <div class="metric-divider"></div>
+                    <div class="metric">
+                        <span class="metric-num" id="stat-reviews">0</span>
+                        <span class="metric-lbl">Відгуків</span>
+                    </div>
+                    <div class="metric-divider"></div>
+                    <div class="metric">
+                        <span class="metric-num" id="stat-collections">0</span>
+                        <span class="metric-lbl">Підбірок</span>
+                    </div>
+                </div>
+            </header>
+
+            <div id="alert-box" class="toast hidden"></div>
+
+            <section id="tab-library" class="view-section active">
+                <div class="filter-bar">
+                    <div class="segmented-control" id="status-pills">
+                        <button class="seg-btn active" data-status="">Усі книги</button>
+                        <button class="seg-btn" data-status="reading">Читаю зараз</button>
+                        <button class="seg-btn" data-status="planned">У планах</button>
+                        <button class="seg-btn" data-status="completed">Прочитані</button>
+                        <button class="seg-btn" data-status="dropped">Відкладені</button>
+                    </div>
+                    <input type="text" id="author-filter" class="input-clean" placeholder="Пошук за автором...">
+                </div>
+                <div id="my-books-list" class="shelf-grid"></div>
+            </section>
+
+            <section id="tab-discover" class="view-section">
+                <div class="discover-hero">
+                    <h2>Пошук у світовій базі OpenLibrary</h2>
+                    <p>Введіть назву книги або ім'я автора — обкладинка, рік видання та опис підтягнуться автоматично.</p>
+                    <div class="search-bar-lg">
+                        <input type="text" id="search-input" placeholder="Спробуйте: The Nightingale, Dune, Agatha Christie...">
+                        <button id="search-btn" class="btn btn-accent">Знайти книгу</button>
+                    </div>
+                </div>
+                <div id="external-results" class="shelf-grid"></div>
+            </section>
+
+            <section id="tab-collections" class="view-section">
+                <div class="card-surface">
+                    <div class="section-top">
+                        <div>
+                            <h2>Тематичні підбірки</h2>
+                            <p class="muted-text">Організуйте власні списки читання за жанрами або настроєм.</p>
+                        </div>
+                        <div class="inline-form">
+                            <input type="text" id="col-name" placeholder="Назва підбірки">
+                            <input type="text" id="col-desc" placeholder="Короткий опис">
+                            <button id="create-col-btn" class="btn btn-dark">Створити</button>
+                        </div>
+                    </div>
+                    <div id="collections-list" class="collections-grid"></div>
+                </div>
+            </section>
+
+            <section id="tab-logs" class="view-section">
+                <div class="card-surface">
+                    <div class="section-top">
+                        <div>
+                            <h2>Журнал запитів та захист Rate Limit</h2>
+                            <p class="muted-text">Аудит викликів API за вашим ключем та демонстрація обмеження 30 запитів/хв (HTTP 429).</p>
+                        </div>
+                        <div class="btn-row">
+                            <button id="refresh-logs-btn" class="btn btn-ghost">Оновити</button>
+                            <button id="test-rate-limit-btn" class="btn btn-danger">Тест ліміту (35 запитів)</button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="clean-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Метод</th>
+                                    <th>Шлях</th>
+                                    <th>Код відповіді</th>
+                                    <th>Затримка</th>
+                                    <th>Час</th>
+                                </tr>
+                            </thead>
+                            <tbody id="logs-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="book-modal" class="drawer hidden">
+        <div class="drawer-overlay" onclick="closeModal()"></div>
+        <div class="drawer-panel">
+            <button class="drawer-close" onclick="closeModal()">✕</button>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
