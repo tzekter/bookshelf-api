@@ -281,6 +281,20 @@ async function assignToCollection(bookId) {
     try {
         const res = await apiFetch(`/collections/${colId}/books/${bookId}`, { method: "POST" });
         showToast(res.message);
+        loadCollections();
+    } catch (err) {
+        showToast(err.message, true);
+    }
+}
+
+async function assignBookFromColTab(colId) {
+    const select = document.getElementById(`col-book-select-${colId}`);
+    const bookId = select ? select.value : "";
+    if (!bookId) return;
+    try {
+        const res = await apiFetch(`/collections/${colId}/books/${bookId}`, { method: "POST" });
+        showToast(res.message);
+        loadCollections();
     } catch (err) {
         showToast(err.message, true);
     }
@@ -289,12 +303,34 @@ async function assignToCollection(bookId) {
 async function loadCollections() {
     const box = document.getElementById("collections-list");
     try {
-        const cols = await apiFetch("/collections");
-        box.innerHTML = cols.length ? cols.map(c => `
+        const [cols, books] = await Promise.all([
+            apiFetch("/collections"),
+            apiFetch("/books"),
+        ]);
+        const colsWithBooks = await Promise.all(
+            cols.map(async c => {
+                const colBooks = await apiFetch(`/collections/${c.id}/books`).catch(() => []);
+                return { ...c, books: colBooks };
+            })
+        );
+        const bookOptions = books.map(b => `<option value="${b.id}">${b.title}</option>`).join("");
+        box.innerHTML = colsWithBooks.length ? colsWithBooks.map(c => `
             <div class="col-card">
                 <h3>${c.name}</h3>
                 <p>${c.description || "Без опису"}</p>
-                <span class="count-chip">${c.books_count} книг</span>
+                <span class="count-chip">${c.books.length} книг</span>
+                ${c.books.length ? `
+                    <ul style="margin: 12px 0 0; padding-left: 18px; font-size: 0.88rem; color: var(--text-muted); line-height: 1.6;">
+                        ${c.books.map(b => `<li style="cursor:pointer; text-decoration:underline;" onclick="openBookModal(${b.id})">${b.title}</li>`).join("")}
+                    </ul>
+                ` : ""}
+                <div class="control-pair" style="margin-top:14px">
+                    <select id="col-book-select-${c.id}" style="flex:1">
+                        <option value="">Оберіть книгу...</option>
+                        ${bookOptions}
+                    </select>
+                    <button class="btn btn-dark btn-sm" onclick="assignBookFromColTab(${c.id})">+ Додати</button>
+                </div>
             </div>
         `).join("") : `<p class="muted-text">Створіть першу тематичну підбірку.</p>`;
     } catch (err) {
