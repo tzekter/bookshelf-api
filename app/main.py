@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.database import engine, Base
 from app import models  # noqa: F401
-from app.routers import system, books
+from app.routers import system, books, collections, analytics
 
 Base.metadata.create_all(bind=engine)
 
@@ -23,3 +23,5 @@ app.add_middleware(
 
 app.include_router(system.router)
 app.include_router(books.router)
+app.include_router(collections.router)
+app.include_router(analytics.router)
